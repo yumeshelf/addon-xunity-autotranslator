@@ -181,6 +181,8 @@ async function main() {
 
   const zipName = `addon-xunity-autotranslator-win32-v${addonVersion}.zip`;
   const zipPath = path.join(DIST_DIR, zipName);
+  fs.copyFileSync(path.join(ROOT_DIR, 'LICENSE'), path.join(stageDir, 'LICENSE'));
+  fs.copyFileSync(path.join(ROOT_DIR, 'README.md'), path.join(stageDir, 'README.md'));
   createZip(stageDir, zipPath);
   const sha256 = sha256File(zipPath);
   fs.writeFileSync(path.join(DIST_DIR, 'SHA256SUMS.txt'), `${sha256}  ${zipName}\n`);
@@ -247,6 +249,7 @@ async function main() {
       ],
     })),
     readmeUrl: 'https://raw.githubusercontent.com/yumeshelf/addon-xunity-autotranslator/main/README.md',
+    licenseUrl: 'https://raw.githubusercontent.com/yumeshelf/addon-xunity-autotranslator/main/LICENSE',
   };
 
   const manifestJson = JSON.stringify(manifest, null, 2) + '\n';

@@ -19,3 +19,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+## Third-Party Licenses
+
+The wrapper scripts, configuration templates, and manifest in this repository are licensed under the MIT License above. Release archives bundle unmodified binaries from the following upstream open-source projects under their respective licenses:
+
+### BepInEx
+- Repository: https://github.com/BepInEx/BepInEx
+- License: GNU Lesser General Public License v2.1 (LGPL-2.1)
+- License Text: https://github.com/BepInEx/BepInEx/blob/master/LICENSE
+
+### XUnity.AutoTranslator
+- Repository: https://github.com/bbepis/XUnity.AutoTranslator
+- License: MIT License
+- License Text: https://github.com/bbepis/XUnity.AutoTranslator/blob/master/LICENSE
