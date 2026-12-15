@@ -188,7 +188,7 @@ async function main() {
   const manifest = {
     manifestVersion: 1,
     id: 'xunity-autotranslator',
-    name: 'XUnity.AutoTranslator',
+    name: 'XUnity.AutoTranslator Wrapper',
     version: addonVersion,
     author: 'loerei',
     authorUrl: 'https://github.com/loerei',
