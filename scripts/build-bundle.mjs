@@ -38,6 +38,7 @@ function extractZip(zipPath, outDir) {
     );
   } else {
     execFileSync('unzip', ['-q', '-o', zipPath, '-d', outDir], { stdio: 'inherit' });
+    execFileSync('chmod', ['-R', 'u+rwX', outDir], { stdio: 'inherit' });
   }
 }
 
