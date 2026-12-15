@@ -1,0 +1,118 @@
+name: Sync Upstream BepInEx and XUnity.AutoTranslator
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check upstream releases
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            const current = JSON.parse(fs.readFileSync("upstream-versions.json", "utf8"));
+
+            const xunityLatest = execFileSync("gh", ["api", "repos/bbepis/XUnity.AutoTranslator/releases/latest", "--jq", ".tag_name"], { encoding: "utf8" }).trim();
+            const bepinexReleases = JSON.parse(execFileSync("gh", ["api", "repos/BepInEx/BepInEx/releases?per_page=15"], { encoding: "utf8" }));
+
+            const latestMono = bepinexReleases.find((r) => !r.prerelease && r.tag_name.startsWith("v5."))?.tag_name ?? current.bepinexMonoTag;
+            const latestIl2cpp = bepinexReleases.find((r) => r.tag_name.startsWith("v6.") && r.assets.some((a) => a.name.includes("IL2CPP-win-x64")))?.tag_name ?? current.bepinexIl2cppTag;
+
+            const changed =
+              xunityLatest !== current.xunityTag ||
+              latestMono !== current.bepinexMonoTag ||
+              latestIl2cpp !== current.bepinexIl2cppTag;
+
+            if (!changed) {
+              console.log("No upstream updates detected.");
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, "updated=false\n");
+              process.exit(0);
+            }
+
+            const [maj, min, pat] = current.addonVersion.split(".").map(Number);
+            const nextVersion = `${maj}.${min}.${pat + 1}`;
+            const next = {
+              addonVersion: nextVersion,
+              bepinexMonoTag: latestMono,
+              bepinexIl2cppTag: latestIl2cpp,
+              xunityTag: xunityLatest,
+            };
+            fs.writeFileSync("upstream-versions.json", JSON.stringify(next, null, 2) + "\n");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `updated=true\nversion=${nextVersion}\n`);
+            console.log("Detected upstream update ->", next);
+          '
+
+      - name: Build and verify bundle
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          node scripts/build-bundle.mjs
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          unzip -t "addon-xunity-autotranslator-win32-v${{ steps.check.outputs.version }}.zip" > /dev/null
+          cd ..
+
+      - name: Commit, tag, and publish release
+        if: steps.check.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          TAG="v${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add upstream-versions.json manifest.json
+          git commit -m "chore(release): sync upstream bundle ${TAG}"
+          git tag "${TAG}"
+          git push origin main --tags
+
+          gh release create "${TAG}" \
+            "dist/addon-xunity-autotranslator-win32-${TAG}.zip" \
+            dist/SHA256SUMS.txt \
+            manifest.json \
+            --title "XUnity.AutoTranslator ${TAG}" \
+            --generate-notes
+
+      - name: Open PR in yumeshelf/addon-registry
+        if: steps.check.outputs.updated == 'true'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.ADDON_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "${REGISTRY_TOKEN}" ]; then
+            echo "::warning::ADDON_REGISTRY_TOKEN secret is not configured; skipping PR creation in yumeshelf/addon-registry."
+            exit 0
+          fi
+          VERSION="${{ steps.check.outputs.version }}"
+          BRANCH="chore/xunity-autotranslator-v${VERSION}"
+          GH_TOKEN="${REGISTRY_TOKEN}" gh repo clone yumeshelf/addon-registry /tmp/addon-registry
+          cp dist/xunity-autotranslator.json /tmp/addon-registry/addons/xunity-autotranslator.json
+          cd /tmp/addon-registry
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH}"
+          git add addons/xunity-autotranslator.json
+          git commit -m "chore(addons): update xunity-autotranslator to v${VERSION}"
+          git push origin "${BRANCH}"
+          GH_TOKEN="${REGISTRY_TOKEN}" gh pr create \
+            --repo yumeshelf/addon-registry \
+            --base main \
+            --head "${BRANCH}" \
+            --title "chore(addons): update xunity-autotranslator to v${VERSION}" \
+            --body "Automated upstream sync for \`xunity-autotranslator\` v${VERSION}."

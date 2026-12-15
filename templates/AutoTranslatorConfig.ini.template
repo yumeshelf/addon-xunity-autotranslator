@@ -1,0 +1,14 @@
+[Service]
+Endpoint={{settings.endpoint}}
+
+[General]
+Language={{settings.targetLanguage}}
+FromLanguage={{settings.fromLanguage}}
+
+[Behaviour]
+EnableBatching=False
+EnableUIResizing=True
+MaxCharactersPerTranslation=200
+IgnoreWhitespaceInDialogue=True
+MinDialogueChars=1
+TextGetterCompatibilityMode=True

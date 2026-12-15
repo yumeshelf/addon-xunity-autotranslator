@@ -1,0 +1,57 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build bundle and manifest
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            node scripts/build-bundle.mjs --version "${VERSION}"
+          else
+            node scripts/build-bundle.mjs
+          fi
+
+      - name: Verify archive and manifest
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          unzip -t addon-xunity-autotranslator-win32-v*.zip > /dev/null
+          cd ..
+          node -e "
+            const fs = require('node:fs');
+            const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+            if (m.id !== 'xunity-autotranslator' || m.strategy !== 'shim' || !Array.isArray(m.variants) || m.variants.length !== 4) {
+              throw new Error('Invalid manifest.json structure');
+            }
+            console.log('Verified manifest.json for', m.id, m.version);
+          "
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ZIP_PATH="dist/addon-xunity-autotranslator-win32-${TAG}.zip"
+          gh release create "${TAG}" "${ZIP_PATH}" dist/SHA256SUMS.txt manifest.json \
+            --title "XUnity.AutoTranslator ${TAG}" \
+            --generate-notes
