@@ -53,5 +53,5 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           ZIP_PATH="dist/addon-xunity-autotranslator-win32-${TAG}.zip"
           gh release create "${TAG}" "${ZIP_PATH}" dist/SHA256SUMS.txt manifest.json \
-            --title "XUnity.AutoTranslator ${TAG}" \
+            --title "XUnity.AutoTranslator Wrapper ${TAG}" \
             --generate-notes
