@@ -1,6 +1,6 @@
 # XUnity.AutoTranslator Wrapper
 
-Multi-variant Unity shim add-on for YumeShelf bundling [BepInEx](https://github.com/BepInEx/BepInEx) and [XUnity.AutoTranslator](https://github.com/bbepis/XUnity.AutoTranslator) across all four Windows Unity targets:
+Unity add-on for YumeShelf bundling [BepInEx](https://github.com/BepInEx/BepInEx) and [XUnity.AutoTranslator](https://github.com/bbepis/XUnity.AutoTranslator) across all four Windows Unity targets:
 
 - `mono-x64`
 - `mono-x86`
