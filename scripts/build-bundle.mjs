@@ -83,6 +83,21 @@ async function main() {
     ? process.argv[process.argv.indexOf('--version') + 1]
     : versions.addonVersion;
 
+  const ADDON_VER_RE = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?$/;
+  const TAG_RE = /^v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?$/;
+  if (typeof addonVersion !== 'string' || !ADDON_VER_RE.test(addonVersion)) {
+    throw new Error(`Invalid addonVersion: ${String(addonVersion)}`);
+  }
+  for (const [label, tag] of [
+    ['bepinexMonoTag', versions.bepinexMonoTag],
+    ['bepinexIl2cppTag', versions.bepinexIl2cppTag],
+    ['xunityTag', versions.xunityTag],
+  ]) {
+    if (typeof tag !== 'string' || !TAG_RE.test(tag)) {
+      throw new Error(`Invalid upstream tag for ${label}: ${String(tag)}`);
+    }
+  }
+
   const monoVer = stripLeadingV(versions.bepinexMonoTag);
   const il2cppVer = stripLeadingV(versions.bepinexIl2cppTag);
   const xunityVer = stripLeadingV(versions.xunityTag);
@@ -197,10 +212,36 @@ async function main() {
     authorUrl: 'https://github.com/loerei',
     repositoryUrl: 'https://github.com/yumeshelf/addon-xunity-autotranslator',
     description:
-      'Automatic in-game text translation for Unity (Mono & IL2CPP, x86 & x64) games powered by BepInEx and XUnity.AutoTranslator.',
+      'Translates Unity (Mono and IL2CPP, x86 and x64) game text at runtime using BepInEx and XUnity.AutoTranslator.',
     category: 'translation',
     engineCompatibility: ['Unity'],
-    strategy: 'shim',
+    minAppVersion: '3.2.0',
+    cleanOnExitDefault: false,
+    itemsSchema: [
+      {
+        id: 'translations',
+        label: 'Cached Translations',
+        description: 'Auto-generated and manually edited XUnity translation dictionaries.',
+        kind: 'path',
+        root: 'gameDir',
+        paths: ['BepInEx/Translation'],
+      },
+      {
+        id: 'logs-and-cache',
+        label: 'Logs & Cache',
+        description: 'BepInEx runtime log output and disk cache.',
+        kind: 'path',
+        root: 'gameDir',
+        paths: ['BepInEx/LogOutput.log', 'BepInEx/cache'],
+      },
+      {
+        id: 'deployed-shims',
+        label: 'Deployed BepInEx Files',
+        description: 'BepInEx and XUnity.AutoTranslator shim files deployed into the game directory.',
+        kind: 'deployed-shims',
+        root: 'gameDir',
+      },
+    ],
     configSchema: [
       {
         key: 'endpoint',
