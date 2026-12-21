@@ -47,6 +47,20 @@ jobs:
               process.exit(0);
             }
 
+            const TAG_RE = /^v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?$/;
+            for (const [label, tag] of [
+              ["xunityTag", xunityLatest],
+              ["bepinexMonoTag", latestMono],
+              ["bepinexIl2cppTag", latestIl2cpp],
+            ]) {
+              if (typeof tag !== "string" || !TAG_RE.test(tag)) {
+                throw new Error(`Invalid upstream tag for ${label}: ${String(tag)}`);
+              }
+            }
+
+            if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(current.addonVersion)) {
+              throw new Error(`Invalid current addonVersion: ${String(current.addonVersion)}`);
+            }
             const [maj, min, pat] = current.addonVersion.split(".").map(Number);
             const nextVersion = `${maj}.${min}.${pat + 1}`;
             const next = {
@@ -62,19 +76,23 @@ jobs:
 
       - name: Build and verify bundle
         if: steps.check.outputs.updated == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          EXPECTED_VERSION: ${{ steps.check.outputs.version }}
         run: |
           node scripts/build-bundle.mjs
           cd dist
           sha256sum -c SHA256SUMS.txt
-          unzip -t "addon-xunity-autotranslator-win32-v${{ steps.check.outputs.version }}.zip" > /dev/null
+          unzip -t "addon-xunity-autotranslator-win32-v${VERSION}.zip" > /dev/null
           cd ..
+          node scripts/verify-manifest.mjs --require-dist
 
       - name: Commit, tag, and publish release
         if: steps.check.outputs.updated == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.check.outputs.version }}
         run: |
-          VERSION="${{ steps.check.outputs.version }}"
           TAG="v${VERSION}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -94,12 +112,12 @@ jobs:
         if: steps.check.outputs.updated == 'true'
         env:
           REGISTRY_TOKEN: ${{ secrets.ADDON_REGISTRY_TOKEN }}
+          VERSION: ${{ steps.check.outputs.version }}
         run: |
           if [ -z "${REGISTRY_TOKEN}" ]; then
             echo "::warning::ADDON_REGISTRY_TOKEN secret is not configured; skipping PR creation in yumeshelf/addon-registry."
             exit 0
           fi
-          VERSION="${{ steps.check.outputs.version }}"
           BRANCH="chore/xunity-autotranslator-v${VERSION}"
           GH_TOKEN="${REGISTRY_TOKEN}" gh repo clone yumeshelf/addon-registry /tmp/addon-registry
           cp dist/xunity-autotranslator.json /tmp/addon-registry/addons/xunity-autotranslator.json
