@@ -17,6 +17,16 @@ Per-game settings in YumeShelf's Add-ons UI populate `BepInEx/config/AutoTransla
 
 User translation dictionaries under `BepInEx/Translation/**` are preserved across game sessions.
 
+## Deployment & Managed Items
+
+Requires YumeShelf `>= 3.2.0`. BepInEx and XUnity.AutoTranslator remain deployed across game sessions by default (`cleanOnExitDefault: false`).
+
+YumeShelf's **Items** tab exposes three categories for inspection and independent deletion:
+
+- **Cached Translations** (`BepInEx/Translation`)
+- **Logs & Cache** (`BepInEx/LogOutput.log`, `BepInEx/cache`)
+- **Deployed BepInEx Files** (BepInEx and XUnity.AutoTranslator shim files deployed into the game directory)
+
 ## Building Locally
 
 ```bash
