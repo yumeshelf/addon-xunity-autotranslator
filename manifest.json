@@ -85,7 +85,7 @@
       ],
       "engineVariant": "mono",
       "downloadUrl": "https://github.com/yumeshelf/addon-xunity-autotranslator/releases/download/v2.0.0/addon-xunity-autotranslator-win32-v2.0.0.zip",
-      "sha256": "5f8d291cf6960f049081729d8793573c483651a3ba84506ce14a063e8aabce36",
+      "sha256": "5afc37d28a04adf5fe8b859f112646a1b3d36d6362dce2208f4497c67b0350dc",
       "shimRoot": "mono-x64",
       "shimFiles": [
         ".doorstop_version",
@@ -160,7 +160,7 @@
       ],
       "engineVariant": "mono",
       "downloadUrl": "https://github.com/yumeshelf/addon-xunity-autotranslator/releases/download/v2.0.0/addon-xunity-autotranslator-win32-v2.0.0.zip",
-      "sha256": "5f8d291cf6960f049081729d8793573c483651a3ba84506ce14a063e8aabce36",
+      "sha256": "5afc37d28a04adf5fe8b859f112646a1b3d36d6362dce2208f4497c67b0350dc",
       "shimRoot": "mono-x86",
       "shimFiles": [
         ".doorstop_version",
@@ -235,7 +235,7 @@
       ],
       "engineVariant": "il2cpp",
       "downloadUrl": "https://github.com/yumeshelf/addon-xunity-autotranslator/releases/download/v2.0.0/addon-xunity-autotranslator-win32-v2.0.0.zip",
-      "sha256": "5f8d291cf6960f049081729d8793573c483651a3ba84506ce14a063e8aabce36",
+      "sha256": "5afc37d28a04adf5fe8b859f112646a1b3d36d6362dce2208f4497c67b0350dc",
       "shimRoot": "il2cpp-x64",
       "shimFiles": [
         ".doorstop_version",
@@ -514,7 +514,7 @@
       ],
       "engineVariant": "il2cpp",
       "downloadUrl": "https://github.com/yumeshelf/addon-xunity-autotranslator/releases/download/v2.0.0/addon-xunity-autotranslator-win32-v2.0.0.zip",
-      "sha256": "5f8d291cf6960f049081729d8793573c483651a3ba84506ce14a063e8aabce36",
+      "sha256": "5afc37d28a04adf5fe8b859f112646a1b3d36d6362dce2208f4497c67b0350dc",
       "shimRoot": "il2cpp-x86",
       "shimFiles": [
         ".doorstop_version",
