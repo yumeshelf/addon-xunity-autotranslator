@@ -145,7 +145,8 @@ function runCli() {
   }
   if (requireDist || fs.existsSync(distManifestPath)) {
     const distBytes = fs.readFileSync(distManifestPath);
-    if (!manifestBytes.equals(distBytes)) {
+    const normalizeEol = (buf) => buf.toString('utf8').replace(/\r\n/g, '\n');
+    if (normalizeEol(manifestBytes) !== normalizeEol(distBytes)) {
       throw new Error('manifest.json and dist/xunity-autotranslator.json byte mismatch');
     }
   }
